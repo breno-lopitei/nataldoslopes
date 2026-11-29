@@ -24,7 +24,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.ticker-track){animation:none!important;transition:none!important}}
 body{background:var(--pine);color:var(--snow);font-family:var(--body);font-size:18px;line-height:1.5;overflow-x:hidden;
   background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 9%,rgba(245,220,147,.7) 50%,transparent 51%),radial-gradient(1px 1px at 46% 30%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1px 1px at 90% 40%,rgba(255,255,255,.35) 50%,transparent 51%);
   background-attachment:fixed}
@@ -43,11 +43,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* luzes */
 .lights{display:flex;justify-content:space-between;gap:4px;padding:6px 4px 0;overflow:hidden;position:relative}
 .lights::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:#062014}
-.lights i{position:relative;width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-top:8px;flex:none;animation:blink 2.4s infinite ease-in-out}
+.lights i{position:relative;width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-top:8px;flex:none;transition:opacity .35s ease}
 .lights i:nth-child(4n+1){background:var(--red);box-shadow:0 0 12px var(--red)}
 .lights i:nth-child(4n+2){background:var(--gold);box-shadow:0 0 12px var(--gold);animation-delay:.6s}
 .lights i:nth-child(4n+3){background:var(--ok);box-shadow:0 0 12px var(--ok);animation-delay:1.2s}
 .lights i:nth-child(4n){background:var(--snow);box-shadow:0 0 12px var(--snow);animation-delay:1.8s}
+.lights i.off{opacity:.22;box-shadow:none}
 @keyframes blink{50%{opacity:.35;box-shadow:none}}
 
 /* capa */
@@ -84,6 +85,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .band.green{background:radial-gradient(120% 140% at 100% 0%,#2a6148 0%,var(--pine-3) 70%);border:1.5px solid var(--gold);color:var(--snow)}
 .band.gold{background:radial-gradient(120% 140% at 0% 100%,var(--gold-soft) 0%,var(--gold) 70%);color:var(--ink)}
 .band.gold .kicker{color:var(--red-deep);opacity:1}
+.band.ticker{display:block;padding:6px 0;overflow:hidden;text-align:left}
+.band.ticker::before,.band.ticker::after{content:none}
+.ticker-track{display:flex;width:max-content;animation:ticker 40s linear infinite}
+.ticker-track span{white-space:nowrap;padding-right:2.2rem;font-weight:800;font-size:.86rem;letter-spacing:.05em}
+@keyframes ticker{to{transform:translateX(-50%)}}
 
 /* contagem */
 .count-band{padding-block:14px 16px;gap:8px}
@@ -281,12 +287,11 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding-block:0 70px
     </div>
     <h1>Natal <em>em</em> <span>Família</span></h1>
     <p class="tagline">Uma noite para recordar!</p>
-    <div class="have">
-      <p>O que vai ter:</p>
-      <div class="pillrow">
-        <span class="pill">🎵 Música</span><span class="pill">😂 Risadas</span><span class="pill">🍗 Comida</span><span class="pill">🎯 Brincadeiras</span><span class="pill">🙏 Gratidão a Deus</span>
-      </div>
-    </div>
+  </div>
+  <div class="band red ticker" role="marquee" aria-label="O que vai ter: Música, Risadas, Comida, Brincadeiras e Gratidão a Deus">
+    <div class="ticker-track" aria-hidden="true"><span>O QUE VAI TER: 🎵 Música ✦ 😂 Risadas ✦ 🍗 Comida ✦ 🎯 Brincadeiras ✦ 🙏 Gratidão a Deus ✦</span><span>O QUE VAI TER: 🎵 Música ✦ 😂 Risadas ✦ 🍗 Comida ✦ 🎯 Brincadeiras ✦ 🙏 Gratidão a Deus ✦</span><span>O QUE VAI TER: 🎵 Música ✦ 😂 Risadas ✦ 🍗 Comida ✦ 🎯 Brincadeiras ✦ 🙏 Gratidão a Deus ✦</span><span>O QUE VAI TER: 🎵 Música ✦ 😂 Risadas ✦ 🍗 Comida ✦ 🎯 Brincadeiras ✦ 🙏 Gratidão a Deus ✦</span></div>
+  </div>
+  <div class="wrap">
     <div class="when">
       <div><small>Data</small><b>25 de dezembro</b></div>
       <div><small>Horário</small><b>A partir das 21h</b></div>
@@ -369,10 +374,9 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding-block:0 70px
     </div>
     <div class="wrap body">
       <div class="panel">
-        <h3>Ideias para escolher</h3>
-        <p class="lead" style="font-size:.95rem">Toque num item livre para escolher. Os riscados já têm dono.</p>
-        <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
-        <div class="chips" id="ideas"></div>
+        <h3>O que você vai levar?</h3>
+        <p class="lead" style="font-size:.95rem">Toque no tipo e preencha logo abaixo.</p>
+        <div class="cats" id="cats" role="group" aria-label="Tipo do que vai levar"></div>
       </div>
       <div class="drink" role="note">
         <b>🥤 Todos têm que levar o que for beber!</b>
@@ -385,7 +389,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding-block:0 70px
         <div class="names" id="dishNames" role="group" aria-labelledby="nameLbl"></div>
         <p class="more">Vai mais alguém? Avise o Breno para incluir o nome na lista!</p>
         <label for="d-item">O que vai levar<input type="text" id="d-item" maxlength="60" required placeholder="Ex.: Farofa de bacon"></label>
-        <label for="d-cat">Tipo
+        <label for="d-cat" hidden>Tipo
           <select id="d-cat"></select>
         </label>
         <div class="photos" id="dishPhotos">
@@ -586,7 +590,7 @@ const SUGT = [["premio","🏆 Prêmios"],["decoracao","📸 Painel de fotos"],["
 
 /* ---------- estado ---------- */
 const S = { db:null, uid:null, owner:false, canWrite:false, live:false,
-  dishes:[], sugs:[], votes:{}, myPicks:{}, cat:"ceia", sugTab:"premio", forced:false,
+  dishes:[], sugs:[], votes:{}, myPicks:{}, cat:"", sugTab:"premio", forced:false,
   name: NAMES.includes(store.get("natal-nome")) ? store.get("natal-nome") : "" };
 
 /* ---------- utilidades ---------- */
@@ -598,7 +602,8 @@ function openPhoto(src,alt){ $("#viewerImg").src=src; $("#viewerImg").alt=alt; $
 function picStrip(list,alt){ const box=el("div","pics"); list.forEach((src,i)=>{ const b=el("button"); b.type="button"; b.setAttribute("aria-label","Ver foto "+(i+1)+" de "+alt); const im=el("img"); im.src=src; im.alt=""; b.appendChild(im); b.onclick=()=>openPhoto(src,alt); box.appendChild(b); }); return box; }
 
 /* ---------- luzes ---------- */
-const L=$("#lights"); for(let i=0;i<28;i++) L.appendChild(el("i"));
+const L=$("#lights"), bulbs=[]; for(let i=0;i<28;i++){ const b=el("i"); L.appendChild(b); bulbs.push(b); }
+let ph=0; setInterval(()=>{ ph=(ph+1)%4; bulbs.forEach((b,i)=>b.classList.toggle("off",(i+ph)%4===0||Math.random()<.1)); },550);
 
 /* ---------- contagem ---------- */
 const PARTY = new Date("2026-12-25T21:00:00-03:00").getTime();
@@ -647,20 +652,12 @@ const sugPP = photoPicker($("#sugPhotos"),"Opcional. Ajuda a mostrar a ideia!");
 
 /* ---------- cardápio: categorias e ideias ---------- */
 const catBox=$("#cats"), catSel=$("#d-cat");
-CATS.forEach(([k,n])=>{ const b=el("button",null,n); b.type="button"; b.dataset.k=k; b.onclick=()=>{S.cat=k; renderIdeas();}; catBox.appendChild(b); const o=el("option",null,n); o.value=k; catSel.appendChild(o); });
-catSel.value="ceia";
+CATS.forEach(([k,n])=>{ const b=el("button",null,n); b.type="button"; b.dataset.k=k; b.onclick=()=>{S.cat=k; catSel.value=k; renderIdeas(); $("#dishStatus").textContent="";}; catBox.appendChild(b); const o=el("option",null,n); o.value=k; catSel.appendChild(o); });
+{ const o0=el("option",null,"Escolha o tipo"); o0.value=""; catSel.prepend(o0); catSel.value=""; }
 function takenBy(item){ return S.dishes.find(d=>d.cat!=="bebida" && same(d.item,item)); }
 function freeIdeas(exclude){ const all=[]; Object.entries(IDEAS).forEach(([c,l])=>{ if(c!=="bebida") l.forEach(i=>{ if(!takenBy(i) && !same(i,exclude)) all.push([c,i]); }); }); return all; }
 function renderIdeas(){
   catBox.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===S.cat));
-  const box=$("#ideas"); box.replaceChildren();
-  IDEAS[S.cat].forEach(item=>{
-    const t = S.cat==="bebida" ? null : takenBy(item);
-    const b=el("button","chip"+(t?" taken":"")); b.type="button";
-    if(t){ b.append(el("s",null,item), el("span","who","· "+t.nome)); b.setAttribute("aria-label",item+", já escolhido por "+t.nome); b.onclick=()=>toast(item+" fica por conta de "+t.nome+" 😉"); }
-    else { b.textContent=item; b.onclick=()=>pick(S.cat,item); }
-    box.appendChild(b);
-  });
 }
 function pick(cat,item){ $("#d-item").value=item; catSel.value=cat; $("#dishForm").scrollIntoView({block:"start"}); }
 
@@ -670,6 +667,7 @@ $("#dishForm").addEventListener("submit", async e=>{
   const item=$("#d-item").value.trim(), cat=catSel.value, obs=$("#d-obs").value.trim();
   const st=$("#dishStatus"); st.className="status";
   if(!S.name){ st.textContent="Toque no seu nome lá em cima para a gente saber quem leva."; st.classList.add("warn"); $("#dishNames").scrollIntoView({block:"center"}); return; }
+  if(!cat){ st.textContent="Toque no tipo lá em cima: Frios, Ceia, Sobremesa ou Bebida."; st.classList.add("warn"); $("#cats").scrollIntoView({block:"center"}); return; }
   if(!item){ st.textContent="Conte o que você vai levar."; st.classList.add("warn"); $("#d-item").focus(); return; }
   if(!S.canWrite){ st.textContent=writeHelp(); st.classList.add("warn"); return; }
   const dup = cat!=="bebida" && S.dishes.find(d=>d.cat!=="bebida" && same(d.item,item));
@@ -678,7 +676,7 @@ $("#dishForm").addEventListener("submit", async e=>{
   $("#dishSubmit").disabled=true; st.textContent="Salvando…";
   try {
     await S.db.collection("pratos").add({ nome:S.name, item, cat, obs, fotos:dishPP.get(), uid:S.uid||null, t:Date.now() });
-    $("#d-item").value=""; $("#d-obs").value=""; dishPP.clear();
+    $("#d-item").value=""; $("#d-obs").value=""; dishPP.clear(); S.cat=""; catSel.value=""; renderIdeas();
     st.textContent="Anotado! Obrigado, "+S.name+" 🎉"; toast("Prato salvo! Todo mundo já pode ver.");
   } catch(err){ st.textContent = err&&err.code==="quota_exceeded" ? "A lista ficou cheia. Avise o Breno." : (err&&err.code==="invalid_argument" ? "As fotos ficaram pesadas demais. Tire uma ou duas e tente de novo." : "Não deu para salvar agora. Confira a internet e tente de novo."); st.classList.add("warn"); }
   finally { $("#dishSubmit").disabled=false; }
@@ -690,7 +688,7 @@ function alarm(dup,item){
   $("#alarmText").textContent = "“"+dup.item+"” já vai ser levado por "+dup.nome+". Ninguém merece dois iguais!";
   const box=$("#alarmSugs"); box.replaceChildren();
   const free=freeIdeas(item).sort(()=>Math.random()-.5).slice(0,4);
-  free.forEach(([c,i])=>{ const b=el("button","chip",i); b.type="button"; b.onclick=()=>{ closeAlarm(); $("#d-item").value=i; catSel.value=c; toast("Trocado para "+i+". Agora é só confirmar!"); }; box.appendChild(b); });
+  free.forEach(([c,i])=>{ const b=el("button","chip",i); b.type="button"; b.onclick=()=>{ closeAlarm(); $("#d-item").value=i; catSel.value=c; S.cat=c; renderIdeas(); toast("Trocado para "+i+". Agora é só confirmar!"); }; box.appendChild(b); });
   if(!free.length) box.appendChild(el("p",null,"Os itens da lista acabaram. Invente algo gostoso!"));
   $("#alarm").hidden=false; beep(); if(navigator.vibrate) try{navigator.vibrate([200,100,200,100,400]);}catch{}
   $("#alarmOther").focus();
