@@ -4,6 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* Banco de dados da família (Firebase). Cada aparelho entra de forma anônima, sem login. */
+window.NATAL_BACKEND = async () => {
+  firebase.initializeApp({
+    apiKey: "AIzaSyAmPqg-7xSDCemcav3GmlKuJdIl5Dixq2k",
+    authDomain: "natalemfamilia.firebaseapp.com",
+    projectId: "natalemfamilia",
+    storageBucket: "natalemfamilia.firebasestorage.app",
+    messagingSenderId: "869197297664",
+    appId: "1:869197297664:web:8d8cb7b8c15ef2667740e5"
+  });
+  const auth = firebase.auth();
+  const current = await new Promise(r => { const off = auth.onAuthStateChanged(u => { off(); r(u); }); });
+  const me = current || (await auth.signInAnonymously()).user;
+  const uid = me.uid;
+  return {
+    db: firebase.firestore(),
+    user: { id: async () => uid, isOwner: async () => false, can: async () => true }
+  };
+};
+</script>
 </head>
 <body>
 <title>Natal em Família</title>
@@ -803,14 +827,15 @@ function renderVotes(){ renderSongs(); renderGames(); renderSugs(); renderShops(
 $("#copyAddr").onclick=()=>{ const t=$("#addr").textContent; navigator.clipboard.writeText(t).then(()=>toast("Endereço copiado!"),()=>{ const r=document.createRange(); r.selectNodeContents($("#addr")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Endereço selecionado. Toque em copiar."); }); };
 
 /* ---------- conexão com os dados da família ---------- */
-function writeHelp(){ return S.db ? "Você está só olhando. Peça ao Breno o convite para participar." : "Para participar, abra o site entrando na sua conta Claude (peça o convite ao Breno)."; }
+function writeHelp(){ if(window.NATAL_BACKEND) return "Não deu para conectar agora. Confira a internet e recarregue a página."; return S.db ? "Você está só olhando. Peça ao Breno o convite para participar." : "Para participar, abra o site entrando na sua conta Claude (peça o convite ao Breno)."; }
 function note(msg){ const st=$("#dishStatus"); st.textContent=msg; st.className="status warn"; }
 
 renderIdeas(); renderVotes(); renderDishes();
 
 (async()=>{
-  const c = window.claude;
-  const [db,user] = await Promise.all([c?.use?.("db") ?? null, c?.use?.("user") ?? null].map(p=>Promise.resolve(p).catch(()=>null)));
+  let db=null, user=null;
+  if(window.NATAL_BACKEND){ try{ ({db,user} = await window.NATAL_BACKEND()); }catch(e){ console.error(e); } }
+  else { const c = window.claude; [db,user] = await Promise.all([c?.use?.("db") ?? null, c?.use?.("user") ?? null].map(p=>Promise.resolve(p).catch(()=>null))); }
   if(!db){ renderDishes(); note(writeHelp()); return; }
   S.db=db;
   if(user){
